@@ -16,14 +16,15 @@ the Host watches the `approval/request` and `user-questions/request` waters with
 `prepend`, and delegates with `next()` — it never answers, so it can never change a
 decision.
 
-**While both are on, one block shows two cards.** That is deliberate during
-verification: one card means the Client module did not load. Once it has loaded,
-silence the Host half in the row config:
+The Host half is **off by default** (`notify: false` in this bundle's patch), so a
+block shows exactly one card and that card is clickable. Turn it back on if the
+Client module ever stops loading and you would rather have a card you cannot
+click than none:
 
 ```yaml
 - id: attention-notify
   config:
-    notify: false
+    notify: true
 ```
 
 ## Install
@@ -48,6 +49,19 @@ window.__attentionNotify
 `undefined` → the module is not in the page at all. `{ applied: true, seam: true,
 raised: 0, … }` → it is live; `raised` counts the cards it has shown. `seam: false`
 or a `lastError` → a seam moved; the console holds the matching warning.
+
+## Debugging a card that never appears
+
+The card deliberately carries no `tag` and no `renotify`. Chromium turns those
+into `replaces_id` / synchronous hints, and **DeepinNotifications silently drops
+such a notification** — the page reports `onshow`, the log says a card was raised,
+and nothing is ever drawn. Replacement is done by closing the previous card in
+`client.js` instead. If a future desktop starts dropping *untagged* cards, the
+console warning from `new Notification(...)` is the first place to look.
+
+Two debug hooks hang off `window.__attentionNotify`: `sessions()` lists
+`[id, title]` pairs, and `open(id)` drives the exact navigation a card click
+uses, so the jump can be tested without waiting for a real block.
 
 ## Evidence
 

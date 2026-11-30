@@ -8,11 +8,10 @@ that session when you click the card.
 
 ## Two ways the card is raised
 
-When the page is alive, the Client module raises the card and a click focuses the
-window and opens the session. The Host half raises the same card from the host
-process — it works with no page state, but is not clickable. Both are on while the
-Client module is being verified, so one block can show two cards; set
-`notify: false` in the row config once the Client module is confirmed.
+When the page is alive, the Client module raises the card, and a click focuses the
+window and opens the session. The Host half can raise the same card from the host
+process instead — usable with no page state, but not clickable — and is off by
+default so a block never shows two cards.
 
 ## Limitations
 

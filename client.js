@@ -32,6 +32,8 @@ window.__ModuleLoader__.load({
       if (typeof interaction.toolName === 'string' && interaction.toolName !== '') parts.push(interaction.toolName)
       const reason = interaction.displayReason ?? interaction.reason
       if (typeof reason === 'string' && reason.trim() !== '') parts.push(reason.trim())
+      const first = Array.isArray(interaction.questions) ? interaction.questions[0] : undefined
+      if (typeof first?.question === 'string' && first.question.trim() !== '') parts.push(first.question.trim())
       return parts.join(' — ')
     }
 
@@ -92,11 +94,13 @@ window.__ModuleLoader__.load({
           const session = titleOf(sessionId)
           const body = detail === '' ? session : `${session}\n${detail}`
           try {
-            const shown = new Notification(heading(interaction.kind), {
-              body,
-              tag: `dsh-attention:${String(sessionId)}`,
-              renotify: true,
-            })
+            // No `tag` and no `renotify`: Chromium turns those into `replaces_id`
+            // hints that DeepinNotifications (the daemon on this desktop) silently
+            // drops, so a tagged card never appears at all. Replace the previous
+            // card for the same Session by closing it ourselves instead.
+            const stale = live.get(sessionId)
+            if (stale !== undefined) { try { stale.close() } catch {} }
+            const shown = new Notification(heading(interaction.kind), { body })
             shown.onclick = () => {
               openSession(sessionId)
               try { shown.close() } catch {}
@@ -136,6 +140,15 @@ window.__ModuleLoader__.load({
             live.clear()
           }
         }, 'attention-notify: pending interactions')
+
+        // Debug hooks: `open(id)` drives the same navigation a card click uses, so the
+        // jump can be tested without racing a real block. `last` is the newest card.
+        state.open = openSession
+        state.sessions = () => {
+          const list = ctx.get('sessions')?.list
+          const snapshot = typeof list?.getSnapshot === 'function' ? list.getSnapshot() : undefined
+          return snapshot === undefined ? [] : Object.values(snapshot.byId).map(row => [row.id, row.displayTitle])
+        }
 
         console.info('[attention-notify] client module applied — window.__attentionNotify reports state')
       },
