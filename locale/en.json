@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Attention notifications",
+    "description": "Sends a desktop notification from the host when a session waits for an approval or an answer, so a blocked session reaches you even while the window is in the background.",
+    "detail": "docs/DETAIL.md"
+  }
+}

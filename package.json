@@ -1,0 +1,48 @@
+{
+  "name": "dsh-attention-notify",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Desktop notifications when a DSH session blocks on an approval or a question; clicking the card opens that session.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "check.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.2.3-alpha.3"
+  },
+  "license": "MIT",
+  "author": "mrpzx",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "notifications",
+    "approval"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

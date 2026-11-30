@@ -1,0 +1,9 @@
+# attention-notify: one Host row plus one Client module.
+#
+# Host half: listens to approval/request and user-questions/request with prepend,
+# raises a notify-send banner, delegates with next(). Never answers.
+# Client half (client.js): owns the card when the page is alive, because only the
+# page can map a click back to a Session.
+- insert:
+    - id: attention-notify
+      name: 'dsh-attention-notify'
